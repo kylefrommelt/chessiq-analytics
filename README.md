@@ -225,7 +225,3 @@ This project is open source and available under the [MIT License](LICENSE).
 - [ ] Progressive analysis (show results as they come)
 - [ ] Caching for repeated positions
 - [ ] Multi-threading support
-
----
-
-**Start analyzing your chess games today and take your play to the next level!** 🚀♟️
