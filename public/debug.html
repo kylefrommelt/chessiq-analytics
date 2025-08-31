@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Chess Analyzer</title>
+</head>
+<body>
+    <h1>Debug Chess Analyzer</h1>
+    
+    <textarea id="pgnInput" placeholder="Enter PGN here">1. e4 e5 2. Nf3 Nc6 3. Bb5 1-0</textarea><br><br>
+    <button id="testButton">Test Analysis</button><br><br>
+    
+    <div id="output"></div>
+
+    <script>
+        document.getElementById('testButton').addEventListener('click', async () => {
+            const pgn = document.getElementById('pgnInput').value;
+            const output = document.getElementById('output');
+            
+            output.innerHTML = 'Testing...<br>';
+            
+            try {
+                console.log('Sending request...');
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ pgn })
+                });
+                
+                console.log('Response received:', response.status);
+                const result = await response.json();
+                console.log('Result:', result);
+                
+                output.innerHTML = `
+                    <h3>Success!</h3>
+                    <p>Status: ${response.status}</p>
+                    <p>Total Moves: ${result.results.gameMetrics.totalMoves}</p>
+                    <p>White Accuracy: ${result.results.gameMetrics.whiteAccuracy}%</p>
+                    <p>Black Accuracy: ${result.results.gameMetrics.blackAccuracy}%</p>
+                `;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                output.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>

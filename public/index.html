@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Game Analyzer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1><i class="fas fa-chess"></i> Chess Game Analyzer</h1>
+                <p>Analyze your chess games like a pro - for free!</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Game Input Section -->
+            <section class="input-section" id="inputSection">
+                <div class="input-container">
+                    <h2>Upload Your Game</h2>
+                    
+                    <!-- Tab Navigation -->
+                    <div class="tab-navigation">
+                        <button class="tab-button active" data-tab="pgn">PGN Text</button>
+                        <button class="tab-button" data-tab="file">Upload File</button>
+                    </div>
+
+                    <!-- PGN Input Tab -->
+                    <div class="tab-content active" id="pgn-tab">
+                        <div class="form-group">
+                            <label for="pgnInput">Paste your PGN here:</label>
+                            <textarea id="pgnInput" placeholder="1. e4 e5 2. Nf3 Nc6..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- File Upload Tab -->
+                    <div class="tab-content" id="file-tab">
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drag & drop your PGN file here or click to browse</p>
+                            <input type="file" id="fileInput" accept=".pgn,.txt" hidden>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Options -->
+                    <div class="analysis-options">
+                        <h3>Analysis Settings</h3>
+                        <div class="options-grid">
+                            <div class="option-group">
+                                <label for="depthSlider">Analysis Depth: <span id="depthValue">15</span></label>
+                                <input type="range" id="depthSlider" min="10" max="25" value="15">
+                            </div>
+                            <div class="option-group">
+                                <label for="timeSlider">Time per Move: <span id="timeValue">3</span>s</label>
+                                <input type="range" id="timeSlider" min="1" max="10" value="3">
+                            </div>
+                            <div class="option-group">
+                                <label>
+                                    <input type="checkbox" id="analyzeOpening"> Analyze Opening Moves
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analyze Button -->
+                    <button class="analyze-button" id="analyzeButton">
+                        <i class="fas fa-chart-line"></i>
+                        Analyze Game
+                    </button>
+                </div>
+            </section>
+
+            <!-- Loading Section -->
+            <section class="loading-section hidden" id="loadingSection">
+                <div class="loading-container">
+                    <div class="loading-spinner"></div>
+                    <h2>Analyzing Your Game...</h2>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p class="progress-text" id="progressText">Starting analysis...</p>
+                    <button class="cancel-button" id="cancelButton">Cancel Analysis</button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section hidden" id="resultsSection">
+                <!-- Game Overview -->
+                <div class="game-overview">
+                    <h2>Game Analysis Results</h2>
+                    <div class="game-info">
+                        <div class="players">
+                            <div class="player white">
+                                <h3 id="whitePlayer">White</h3>
+                                <div class="accuracy" id="whiteAccuracy">--</div>
+                                <div class="mistakes" id="whiteMistakes">
+                                    <span class="blunders">0 blunders</span>
+                                    <span class="mistakes">0 mistakes</span>
+                                    <span class="inaccuracies">0 inaccuracies</span>
+                                </div>
+                            </div>
+                            <div class="vs">VS</div>
+                            <div class="player black">
+                                <h3 id="blackPlayer">Black</h3>
+                                <div class="accuracy" id="blackAccuracy">--</div>
+                                <div class="mistakes" id="blackMistakes">
+                                    <span class="blunders">0 blunders</span>
+                                    <span class="mistakes">0 mistakes</span>
+                                    <span class="inaccuracies">0 inaccuracies</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="game-result" id="gameResult">Result: *</div>
+                    </div>
+                </div>
+
+                <!-- Analysis Tabs -->
+                <div class="analysis-tabs">
+                    <button class="analysis-tab-button active" data-tab="moves">Move Analysis</button>
+                    <button class="analysis-tab-button" data-tab="critical">Critical Moments</button>
+                    <button class="analysis-tab-button" data-tab="chart">Evaluation Chart</button>
+                    <button class="analysis-tab-button" data-tab="recommendations">Recommendations</button>
+                </div>
+
+                <!-- Move Analysis Tab -->
+                <div class="analysis-tab-content active" id="moves-tab">
+                    <div class="moves-container">
+                        <div class="chessboard-container">
+                            <div class="chessboard" id="chessboard">
+                                <div id="boardLoading" style="display: flex; align-items: center; justify-content: center; height: 400px; background: #f0f0f0; border-radius: 8px; color: #666;">
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 24px; margin-bottom: 10px;">♟️</div>
+                                        <div>Loading chess board...</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="board-controls">
+                                <button id="firstMove"><i class="fas fa-fast-backward"></i></button>
+                                <button id="prevMove"><i class="fas fa-step-backward"></i></button>
+                                <button id="nextMove"><i class="fas fa-step-forward"></i></button>
+                                <button id="lastMove"><i class="fas fa-fast-forward"></i></button>
+                            </div>
+                            <div style="text-align: center; margin-top: 10px;">
+                                <button id="initBoardBtn" style="background: #007bff; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 12px;">
+                                    🔄 Initialize Board
+                                </button>
+                                <span id="boardStatus" style="margin-left: 10px; font-size: 12px; color: #666;"></span>
+                            </div>
+                        </div>
+                        <div class="moves-list">
+                            <h3>Move List</h3>
+                            <div class="moves-scroll" id="movesList"></div>
+                        </div>
+                    </div>
+                    <div class="move-details" id="moveDetails">
+                        <h3>Move Analysis</h3>
+                        <p>Select a move to see detailed analysis</p>
+                    </div>
+                </div>
+
+                <!-- Critical Moments Tab -->
+                <div class="analysis-tab-content" id="critical-tab">
+                    <h3>Critical Moments</h3>
+                    <div class="critical-moments" id="criticalMoments">
+                        <p>Loading critical moments...</p>
+                    </div>
+                </div>
+
+                <!-- Evaluation Chart Tab -->
+                <div class="analysis-tab-content" id="chart-tab">
+                    <h3>Evaluation Over Time</h3>
+                    <div class="chart-container">
+                        <canvas id="evaluationChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recommendations Tab -->
+                <div class="analysis-tab-content" id="recommendations-tab">
+                    <h3>Improvement Recommendations</h3>
+                    <div class="recommendations" id="recommendations">
+                        <p>Loading recommendations...</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2024 Chess Game Analyzer - Free chess analysis tool</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="simple_chess.js"></script>
+    <script src="simple_board.js"></script>
+    <script src="simple_app.js"></script>
+</body>
+</html>

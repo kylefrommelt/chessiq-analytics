@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chess Board Test</title>
+
+    <style>
+        #myBoard {
+            width: 400px;
+            margin: 20px auto;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        .info {
+            margin: 20px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Chess Board Library Test</h1>
+    
+    <div class="info">
+        <p id="statusTest">Testing library loading...</p>
+    </div>
+    
+    <div id="myBoard"></div>
+    
+    <div class="info">
+        <button onclick="testPosition()">Test Position Update</button>
+        <button onclick="testReset()">Reset Board</button>
+    </div>
+
+    <!-- Load Chess.js first - using local version -->
+    <script src="simple_chess.js"></script>
+    
+    <!-- Then our simple board -->
+    <script src="simple_board.js"></script>
+    
+    <script>
+        let board = null;
+        let game = null;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const status = document.getElementById('statusTest');
+            
+            try {
+                // Test Chess.js
+                if (typeof Chess !== 'undefined') {
+                    game = new Chess();
+                    status.innerHTML += '<br>✅ Chess.js loaded successfully';
+                    status.innerHTML += `<br>🎯 Chess.js version: ${typeof game.fen === 'function' ? 'Compatible' : 'Incompatible'}`;
+                } else {
+                    status.innerHTML += '<br>❌ Chess.js failed to load';
+                    return;
+                }
+                
+                // Test Chessboard.js
+                if (typeof Chessboard !== 'undefined') {
+                    status.innerHTML += '<br>✅ Chessboard.js loaded successfully';
+                    
+                    // Initialize board
+                    const config = {
+                        draggable: false,
+                        position: 'start',
+                        showNotation: true,
+                        pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png'
+                    };
+                    
+                    board = Chessboard('myBoard', config);
+                    status.innerHTML += '<br>✅ Chess board initialized successfully';
+                    
+                } else {
+                    status.innerHTML += '<br>❌ Chessboard.js failed to load';
+                }
+                
+            } catch (error) {
+                status.innerHTML += `<br>❌ Error: ${error.message}`;
+                console.error('Chessboard initialization error:', error);
+            }
+        });
+        
+        function testPosition() {
+            if (board && game) {
+                // Make a few moves
+                game.move('e4');
+                game.move('e5');
+                game.move('Nf3');
+                
+                board.position(game.fen());
+                document.getElementById('statusTest').innerHTML += '<br>🔄 Position updated';
+            }
+        }
+        
+        function testReset() {
+            if (board && game) {
+                game.reset();
+                board.position('start');
+                document.getElementById('statusTest').innerHTML += '<br>🔄 Board reset';
+            }
+        }
+    </script>
+</body>
+</html>

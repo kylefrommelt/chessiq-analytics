@@ -1,0 +1,36 @@
+{
+  "name": "chess-analyzer",
+  "version": "1.0.0",
+  "description": "A comprehensive chess game analysis tool",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "build": "npm run build:client",
+    "build:client": "webpack --mode production",
+    "dev:client": "webpack serve --mode development"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "multer": "^1.4.4",
+    "stockfish": "^17.1.0"
+  },
+  "devDependencies": {
+    "css-loader": "^6.8.0",
+    "html-webpack-plugin": "^5.5.0",
+    "style-loader": "^3.3.0",
+    "webpack": "^5.88.0",
+    "webpack-cli": "^5.1.0",
+    "webpack-dev-server": "^4.15.0"
+  },
+  "keywords": [
+    "chess",
+    "analysis",
+    "stockfish",
+    "game-review"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}
